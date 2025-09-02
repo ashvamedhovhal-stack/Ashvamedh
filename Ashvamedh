@@ -1,0 +1,77 @@
+utterance.pitchutterance.rateutterance.langrecognition.onresultrecognition.onendrecognition.onstartrecognition.interimResultsrecognition.continuousrecognition.langimport { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Mic, Globe } from "lucide-react";
+import { motion } from "framer-motion";
+
+export default function Ashvamedh() {
+  const [listening, setListening] = useState(false);
+  const [message, setMessage] = useState("Hello, I am Ashvamedh — your AI assistant.");
+
+  useEffect(() => {
+    if (!("webkitSpeechRecognition" in window)) return;
+    const recognition = new window.webkitSpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => setListening(true);
+    recognition.onend = () => setListening(false);
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      setMessage("You said: " + transcript);
+      respond(transcript);
+    };
+
+    if (listening) recognition.start();
+
+    return () => recognition.stop();
+  }, [listening]);
+
+  const respond = (input) => {
+    let response = "";
+    if (input.toLowerCase().includes("hello")) {
+      response = "Hi! How can I help you today?";
+    } else if (input.toLowerCase().includes("time")) {
+      response = "Current time is " + new Date().toLocaleTimeString();
+    } else {
+      response = "I'm still learning to respond to that.";
+    }
+    setMessage(response);
+    speak(response);
+  };
+
+  const speak = (text) => {
+    const synth = window.speechSynthesis;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-IN";
+    utterance.pitch = 1.2;
+    utterance.rate = 1;
+    synth.speak(utterance);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 to-indigo-900 flex flex-col items-center justify-center text-white p-6">
+      <motion.h1
+        initial={{ opacity: 0, y: -30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="text-5xl font-bold mb-6"
+      >
+        Ashvamedh
+      </motion.h1>
+
+      <Card className="bg-white/10 backdrop-blur-lg border-0 shadow-2xl rounded-2xl w-full max-w-lg">
+        <CardContent className="p-6 flex flex-col items-center space-y-4">
+          <Globe className="w-12 h-12 text-cyan-400" />
+          <p className="text-lg text-center">{message}</p>
+          <Button
+            onClick={() => setListening(!listening)}
+            className="rounded-full w-16 h-16 flex items-center justify-center"
+          >
+            <Mic className={`w-8 h-8 ${listening ? "text-red-500" : "text-white"}`} />
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
